@@ -178,7 +178,7 @@ export default function PhoneBudget({
               {listed.map((g) => (
                 <div key={g.id} className="zp-goal-row">
                   <h3>{g.name}{focus === g && <small>Focus goal</small>}</h3>
-                  <p>{formatMoneyCents(num(g.saved))} saved of {formatMoneyCents(num(g.target))}</p>
+                  <p>{formatMoneyCents(num(g.saved))} saved of {formatMoneyCents(num(g.target))}{g.linkedName ? ` · ${g.linkedName}` : ''}</p>
                   <div className="zp-bar"><i style={{ width: `${num(g.target) > 0 ? Math.min(100, (num(g.saved) / num(g.target)) * 100) : 0}%` }} /></div>
                 </div>
               ))}

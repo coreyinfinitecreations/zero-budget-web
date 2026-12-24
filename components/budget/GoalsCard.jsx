@@ -27,7 +27,7 @@ export default function GoalsCard({ goals, focusGoalId, onFocusGoal }) {
                 )}
               </div>
               <div className="zb-bar"><i style={{ width: `${target > 0 ? Math.min(100, (saved / target) * 100) : 0}%` }} /></div>
-              <small>{formatMoneyCents(saved)} saved of {formatMoneyCents(target)}</small>
+              <small>{formatMoneyCents(saved)} saved of {formatMoneyCents(target)}{g.linkedName ? ` · ${g.linkedName}` : ''}</small>
             </div>
           );
         })}

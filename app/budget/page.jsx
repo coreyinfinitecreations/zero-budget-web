@@ -133,8 +133,9 @@ function BudgetPage() {
       return ledger.addManual(prev, fields, month, parts, meta);
     });
 
+  const goals = useMemo(() => ledger.goalsWithProgress(doc, today), [doc, today]);
   const setFocusGoal = (id) => setDoc((prev) => ({ ...prev, focusGoalId: id }));
-  const goalsCard = <GoalsCard goals={doc.goals} focusGoalId={doc.focusGoalId} onFocusGoal={setFocusGoal} />;
+  const goalsCard = <GoalsCard goals={goals} focusGoalId={doc.focusGoalId} onFocusGoal={setFocusGoal} />;
 
   // ── Budget edits ───────────────────────────────────────────────────────────
   const setCategories = (fn) =>
@@ -538,7 +539,7 @@ function BudgetPage() {
           exists={exists}
           categories={categories}
           totals={totals}
-          goals={doc.goals || []}
+          goals={goals}
           focusGoalId={doc.focusGoalId}
           onFocusGoal={setFocusGoal}
           onToggleTray={() => setTrayChoice(!trayOpen)}
