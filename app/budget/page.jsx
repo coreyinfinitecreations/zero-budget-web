@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
-import { Suspense, useMemo, useRef, useState } from 'react';
+import { Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import Sidebar from '../../components/Sidebar';
 import TopLoadingBar from '../../components/TopLoadingBar';
 import Modal, { Confirm } from '../../components/Modal';
@@ -28,7 +28,7 @@ import {
 } from '../../lib/budget';
 import * as ledger from '../../lib/ledger';
 import { budgetCsv, downloadCsv } from '../../lib/exportCsv';
-import { useBudgetDoc } from '../../lib/useBudgetDoc';
+import { CONFLICT_TEXT, useBudgetDoc } from '../../lib/useBudgetDoc';
 import { accountLabel, useBank } from '../../lib/useBank';
 
 const { txKey, sectionOf, SECTION_DEFS } = ledger;
@@ -83,6 +83,10 @@ function BudgetPage() {
     return { lists: out, partsByKey: parts };
   }, [doc, bank.plaidTxns, month]);
 
+  useEffect(() => {
+    if (ready && !loadError) setDoc((prev) => ledger.autoAssign(prev, bank.plaidTxns, month));
+  }, [ready, loadError, doc, bank.plaidTxns, month, setDoc]);
+
   const accountsById = useMemo(() => Object.fromEntries(bank.accounts.map((a) => [a.id, a])), [bank.accounts]);
   const sourceOf = (tx) =>
     tx.source === 'plaid' ? accountLabel(accountsById[tx.accountId]) : tx.accountName || 'Manual';
@@ -107,7 +111,7 @@ function BudgetPage() {
 
   const assign = (txs, categoryId, itemId) =>
     setDoc((prev) => txs.reduce((d, tx) => ledger.track(d, tx, month, [{ categoryId, itemId }]), prev));
-  const untrack = (tx) => setDoc((prev) => ledger.untrack(prev, tx, month));
+  const untrack = (tx) => setDoc((prev) => ledger.sendToNew(prev, tx, month));
   const archive = (tx) => setDoc((prev) => ledger.archive(prev, tx, month));
   const restore = (tx) => setDoc((prev) => ledger.restore(prev, tx));
   const openTx = (tx) => {
@@ -389,7 +393,7 @@ function BudgetPage() {
                           {left < 0 ? 'over budget' : 'left to budget'}
                         </span>
                       )}
-                      <em>{saveState === 'saving' ? 'Saving…' : saveState === 'error' ? 'Couldn’t save' : ''}</em>
+                      <em>{saveState === 'saving' ? 'Saving…' : saveState === 'error' ? 'Couldn’t save' : saveState === 'conflict' ? CONFLICT_TEXT : ''}</em>
                     </div>
 
                     {section('income')}
@@ -518,7 +522,6 @@ function BudgetPage() {
           goals={doc.goals || []}
           focusGoalId={doc.focusGoalId}
           onFocusGoal={(id) => setDoc((prev) => ({ ...prev, focusGoalId: id }))}
-          newCount={lists.new.length}
           onToggleTray={() => setTrayChoice(!trayOpen)}
           onAdd={addTransaction}
           actions={actions}

@@ -5,7 +5,7 @@ import Sidebar from '../../components/Sidebar';
 import TopLoadingBar from '../../components/TopLoadingBar';
 import Modal, { Confirm } from '../../components/Modal';
 import { formatMoneyCents, roundMoney, sanitizeMoneyDraft } from '../../lib/budget';
-import { useBudgetDoc } from '../../lib/useBudgetDoc';
+import { CONFLICT_TEXT, useBudgetDoc } from '../../lib/useBudgetDoc';
 
 export default function GoalsPage() {
   const { doc, setDoc, ready, email, loadError, saveState, signOut } = useBudgetDoc();
@@ -60,7 +60,7 @@ export default function GoalsPage() {
               <>
                 <div className="zb-left">
                   <span><b className="pos">{formatMoneyCents(totalSaved)}</b> saved toward your goals</span>
-                  <em>{saveState === 'saving' ? 'Saving…' : saveState === 'error' ? 'Couldn’t save' : ''}</em>
+                  <em>{saveState === 'saving' ? 'Saving…' : saveState === 'error' ? 'Couldn’t save' : saveState === 'conflict' ? CONFLICT_TEXT : ''}</em>
                 </div>
                 {goals.length === 0 && (
                   <div className="zb-card zb-pad">

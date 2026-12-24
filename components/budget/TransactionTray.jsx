@@ -63,7 +63,10 @@ export default function TransactionTray({ txns, categories, suggest, onOpen, onA
     hover();
     g.scroller = setInterval(() => {
       const bottom = tray.current?.getBoundingClientRect().top ?? window.innerHeight;
-      const step = g.y < EDGE ? -14 : g.y > bottom - EDGE && g.y < bottom ? 14 : 0;
+      const top = document.querySelector('.zp-header')?.getBoundingClientRect().bottom ?? 0;
+      // Only scroll down once the finger has been clear of the tray, so lifting a bubble doesn't move the page.
+      if (g.y < bottom - EDGE) g.clear = true;
+      const step = g.y < top + EDGE / 2 ? -14 : g.clear && g.y > bottom - EDGE && g.y < bottom ? 14 : 0;
       if (!step) return;
       window.scrollBy(0, step);
       hover();

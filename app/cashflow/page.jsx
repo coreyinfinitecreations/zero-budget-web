@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { accountsApi, manualAccountsApi } from '../../lib/api';
-import { useBudgetDoc } from '../../lib/useBudgetDoc';
+import { CONFLICT_TEXT, useBudgetDoc } from '../../lib/useBudgetDoc';
 import Sidebar from '../../components/Sidebar';
 import TopLoadingBar from '../../components/TopLoadingBar';
 import CalendarPicker from '../../components/CalendarPicker';
@@ -248,7 +248,7 @@ export default function CashflowPage() {
                       {formatMonthLabel(currentMonth)}
                       <span className="cf-savestate">
                         {' · '}
-                        {saveState === 'saving' ? 'Saving…' : saveState === 'error' ? 'Save failed' : 'All changes saved'}
+                        {saveState === 'saving' ? 'Saving…' : saveState === 'error' ? 'Save failed' : saveState === 'conflict' ? CONFLICT_TEXT : 'All changes saved'}
                       </span>
                     </div>
                   )}

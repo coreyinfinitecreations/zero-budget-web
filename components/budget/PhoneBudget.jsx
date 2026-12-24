@@ -73,7 +73,7 @@ function Group({ cat, month, column, actions, onSeeMore }) {
 }
 
 export default function PhoneBudget({
-  month, setMonth, budgets, exists, categories, totals, goals, focusGoalId, onFocusGoal, newCount,
+  month, setMonth, budgets, exists, categories, totals, goals, focusGoalId, onFocusGoal,
   onToggleTray, onAdd, actions, onAddSection, onAddGroup, onMoveGroup, onStart, previousLabel, onReset, onDownload,
 }) {
   const [column, setColumn] = useState('planned');
@@ -81,6 +81,7 @@ export default function PhoneBudget({
   const [picking, setPicking] = useState(false);
   const left = Math.round(totals.remaining * 100) / 100;
   const focus = goals.find((g) => g.id === focusGoalId);
+  const listed = focus ? [focus, ...goals.filter((g) => g !== focus)] : goals;
   const group = categories.find((c) => c.id === groupId);
   const income = categories.filter((c) => c.type === 'income');
   const received = sum(income, (c) => sum(c.items, (i) => num(i.spent)));
@@ -106,7 +107,6 @@ export default function PhoneBudget({
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                   <path d="M8 20V4M4 8l4-4 4 4M16 4v16M12 16l4 4 4-4" />
                 </svg>
-                {newCount > 0 && <em>{newCount}</em>}
               </button>
               <button type="button" className="zp-head-btn" onClick={onAdd} aria-label="Add transaction">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
@@ -175,19 +175,21 @@ export default function PhoneBudget({
               </div>
             </header>
             <div className="zp-lines zp-goal">
-              {focus ? (
+              {listed.map((g) => (
+                <div key={g.id} className="zp-goal-row">
+                  <h3>{g.name}{focus === g && <small>Focus goal</small>}</h3>
+                  <p>{formatMoneyCents(num(g.saved))} saved of {formatMoneyCents(num(g.target))}</p>
+                  <div className="zp-bar"><i style={{ width: `${num(g.target) > 0 ? Math.min(100, (num(g.saved) / num(g.target)) * 100) : 0}%` }} /></div>
+                </div>
+              ))}
+              {goals.length === 0 ? (
                 <>
-                  <h3>{focus.name}</h3>
-                  <p>{formatMoneyCents(num(focus.saved))} saved of {formatMoneyCents(num(focus.target))}</p>
-                  <div className="zp-bar"><i style={{ width: `${num(focus.target) > 0 ? Math.min(100, (num(focus.saved) / num(focus.target)) * 100) : 0}%` }} /></div>
-                  <button type="button" className="zp-more" onClick={() => setPicking(true)}>Change focus goal</button>
+                  <h3>Add your first goal</h3>
+                  <p>Track something you’re saving for while you budget.</p>
+                  <Link href="/goals" className="zp-more">Create a goal →</Link>
                 </>
               ) : (
-                <>
-                  <h3>Pick a focus goal</h3>
-                  <p>Choose one goal to keep in front of you while you budget.</p>
-                  <button type="button" className="zp-solid" onClick={() => setPicking(true)}>Set My Focus Goal</button>
-                </>
+                <button type="button" className="zp-more" onClick={() => setPicking(true)}>{focus ? 'Change focus goal' : 'Set my focus goal'}</button>
               )}
             </div>
           </section>

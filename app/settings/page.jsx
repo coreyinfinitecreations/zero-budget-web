@@ -2,13 +2,14 @@
 
 import Link from 'next/link';
 import Sidebar from '../../components/Sidebar';
+import PeopleSettings from '../../components/PeopleSettings';
 import PasskeySettings from '../../components/PasskeySettings';
 import ThemeToggle from '../../components/ThemeToggle';
 import TopLoadingBar from '../../components/TopLoadingBar';
 import { getMonthKey } from '../../lib/budget';
 import { budgetCsv, downloadCsv } from '../../lib/exportCsv';
 import { useBank } from '../../lib/useBank';
-import { useBudgetDoc } from '../../lib/useBudgetDoc';
+import { CONFLICT_TEXT, useBudgetDoc } from '../../lib/useBudgetDoc';
 
 function Section({ title, children }) {
   return (
@@ -36,7 +37,7 @@ export default function SettingsPage() {
           <div className="zb-page">
             <div className="zb-pagehead">
               <h1><strong>Settings</strong></h1>
-              <em>{saveState === 'saving' ? 'Saving…' : saveState === 'error' ? 'Couldn’t save' : ''}</em>
+              <em>{saveState === 'saving' ? 'Saving…' : saveState === 'error' ? 'Couldn’t save' : saveState === 'conflict' ? CONFLICT_TEXT : ''}</em>
             </div>
             {loadError && <div className="zb-card zb-pad">We couldn’t load your settings: {loadError}</div>}
 
@@ -48,10 +49,16 @@ export default function SettingsPage() {
               <div className="zb-setting"><span>Email</span><b>{email}</b></div>
             </Section>
 
+            <PeopleSettings />
+
             <Section title="Preferences">
               <label className="zb-setting">
                 <span>Show percentages of income</span>
                 <input type="checkbox" disabled={!!loadError} checked={doc.showPercentages !== false} onChange={(e) => set('showPercentages', e.target.checked)} />
+              </label>
+              <label className="zb-setting">
+                <span>Auto-assign transactions<small>Puts new bank transactions on the budget item you last used for that vendor.</small></span>
+                <input type="checkbox" disabled={!!loadError} checked={!!doc.autoAssignEnabled} onChange={(e) => set('autoAssignEnabled', e.target.checked)} />
               </label>
               <div className="zb-setting"><span>Appearance</span><ThemeToggle /></div>
             </Section>
