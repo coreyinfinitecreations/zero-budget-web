@@ -1,9 +1,8 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { useRouter } from 'next/navigation';
-import { supabase } from '../../lib/supabase';
-import { accountsApi, manualAccountsApi, stateApi } from '../../lib/api';
+import { accountsApi, manualAccountsApi } from '../../lib/api';
+import { useBudgetDoc } from '../../lib/useBudgetDoc';
 import Sidebar from '../../components/Sidebar';
 import TopLoadingBar from '../../components/TopLoadingBar';
 import CalendarPicker from '../../components/CalendarPicker';
@@ -13,7 +12,6 @@ import {
   formatMoney,
   formatMonthLabel,
   getMonthKey,
-  normalizeBudgets,
   projectCashflow,
   rescheduleCashflowDay,
   roundMoney,
@@ -51,20 +49,9 @@ function Grip() {
 }
 
 export default function CashflowPage() {
-  const router = useRouter();
-  const [ready, setReady] = useState(false);
-  const [email, setEmail] = useState('');
-  const [doc, setDoc] = useState({
-    budgets: {},
-    goals: [],
-    transactions: [],
-    assignedPlaidTxIds: [],
-    vendorMemory: {},
-  });
+  const { doc, setDoc, ready, email, saveState, signOut } = useBudgetDoc();
   const [accountsNetWorth, setAccountsNetWorth] = useState(0);
   const [currentMonth, setCurrentMonth] = useState(() => getMonthKey(new Date()));
-  const [saveState, setSaveState] = useState('saved'); // 'saved' | 'saving' | 'error'
-  const loadedRef = useRef(false);
 
   const [customStart, setCustomStart] = useState(null); // null = use accountsNetWorth
   const [startModal, setStartModal] = useState(false);
@@ -79,65 +66,24 @@ export default function CashflowPage() {
   const [editing, setEditing] = useState(null); // { catId, itemId } | null
   const [editPlannedDraft, setEditPlannedDraft] = useState('');
 
-  // ── Auth + initial load ────────────────────────────────────────────────────
   useEffect(() => {
     let active = true;
-    (async () => {
-      const { data } = await supabase.auth.getSession();
-      if (!data.session) {
-        router.replace('/login');
-        return;
-      }
+    Promise.all([
+      accountsApi.list().catch(() => ({ accounts: [] })),
+      manualAccountsApi.list().catch(() => ({ accounts: [] })),
+    ]).then(([connected, manual]) => {
       if (!active) return;
-      setEmail(data.session.user?.email || '');
-      try {
-        const [{ data: remote }, connected, manual] = await Promise.all([
-          stateApi.get(),
-          accountsApi.list().catch(() => ({ accounts: [] })),
-          manualAccountsApi.list().catch(() => ({ accounts: [] })),
-        ]);
-        if (!active) return;
-        setDoc({
-          budgets: normalizeBudgets(remote?.budgets || {}),
-          goals: remote?.goals || [],
-          transactions: remote?.transactions || [],
-          assignedPlaidTxIds: remote?.assignedPlaidTxIds || [],
-          vendorMemory: remote?.vendorMemory || {},
-          userName: remote?.userName || '',
-          showPercentages: remote?.showPercentages ?? true,
-        });
-        const netWorth = [...(connected?.accounts || []), ...(manual?.accounts || [])].reduce((sum, a) => {
-          const isCredit = a.type === 'credit' || a.subtype === 'credit_card';
-          const bal = Number(a.balance) || 0;
-          return sum + (isCredit ? -bal : bal);
-        }, 0);
-        setAccountsNetWorth(netWorth);
-      } catch (e) {
-        console.warn('Load cashflow failed:', e.message);
-      } finally {
-        if (active) {
-          loadedRef.current = true;
-          setReady(true);
-        }
-      }
-    })();
+      const netWorth = [...(connected?.accounts || []), ...(manual?.accounts || [])].reduce((sum, a) => {
+        const isCredit = a.type === 'credit' || a.subtype === 'credit_card';
+        const bal = Number(a.balance) || 0;
+        return sum + (isCredit ? -bal : bal);
+      }, 0);
+      setAccountsNetWorth(netWorth);
+    });
     return () => {
       active = false;
     };
-  }, [router]);
-
-  // ── Debounced cloud save whenever the document changes ──────────────────────
-  useEffect(() => {
-    if (!loadedRef.current) return;
-    setSaveState('saving');
-    const handle = setTimeout(() => {
-      stateApi
-        .save(doc)
-        .then(() => setSaveState('saved'))
-        .catch(() => setSaveState('error'));
-    }, 800);
-    return () => clearTimeout(handle);
-  }, [doc]);
+  }, []);
 
   // Load any saved starting-balance override for the month being viewed.
   useEffect(() => {
@@ -145,11 +91,6 @@ export default function CashflowPage() {
     const raw = window.localStorage.getItem(`${START_KEY}-${currentMonth}`);
     setCustomStart(raw !== null ? Number(raw) : null);
   }, [currentMonth]);
-
-  async function signOut() {
-    await supabase.auth.signOut();
-    router.replace('/login');
-  }
 
   // Write an update to the current month's categories (materializing the month).
   const setCategories = useCallback(

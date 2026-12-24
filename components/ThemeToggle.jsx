@@ -3,9 +3,9 @@
 import { useEffect, useState } from 'react';
 
 const OPTIONS = [
-  { id: 'light', label: 'Light' },
-  { id: 'dark', label: 'Dark' },
-  { id: 'system', label: 'System' },
+  { id: 'light', label: 'Light', icon: '☀' },
+  { id: 'dark', label: 'Dark', icon: '☾' },
+  { id: 'system', label: 'System', icon: '◐' },
 ];
 
 function applyTheme(theme) {
@@ -41,8 +41,10 @@ export default function ThemeToggle() {
           className={`theme-opt ${theme === o.id ? 'active' : ''}`}
           onClick={() => choose(o.id)}
           aria-pressed={theme === o.id}
+          aria-label={o.label}
+          title={o.label}
         >
-          {o.label}
+          {o.icon}
         </button>
       ))}
     </div>
