@@ -89,7 +89,7 @@ export default function GroupCard({
                   <input
                     value={item.name}
                     placeholder="Name this item"
-                    autoFocus={!item.name}
+                    autoFocus={item.id === actions.addedId}
                     size={Math.max((item.name || 'Name this item').length, 6)}
                     aria-label="Item name"
                     onClick={(e) => e.stopPropagation()}

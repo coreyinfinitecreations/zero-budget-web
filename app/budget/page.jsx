@@ -6,6 +6,7 @@ import { Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import Sidebar from '../../components/Sidebar';
 import TopLoadingBar from '../../components/TopLoadingBar';
 import Modal, { Confirm } from '../../components/Modal';
+import GoalsCard from '../../components/budget/GoalsCard';
 import GroupCard from '../../components/budget/GroupCard';
 import ItemPanel from '../../components/budget/ItemPanel';
 import MonthPicker from '../../components/budget/MonthPicker';
@@ -47,6 +48,7 @@ function BudgetPage() {
   const [month, setMonth] = useState(getMonthKey(new Date()));
   const [panel, setPanel] = useState('transactions'); // 'summary' | 'transactions'
   const [selected, setSelected] = useState(null); // { catId, itemId }
+  const [addedId, setAddedId] = useState(null); // item just added, so its name gets the cursor
   const [modal, setModal] = useState(null); // { edit } | { preset }
   const [confirm, setConfirm] = useState(null);
   const [showSpent, setShowSpent] = useState(false);
@@ -131,6 +133,9 @@ function BudgetPage() {
       return ledger.addManual(prev, fields, month, parts, meta);
     });
 
+  const setFocusGoal = (id) => setDoc((prev) => ({ ...prev, focusGoalId: id }));
+  const goalsCard = <GoalsCard goals={doc.goals} focusGoalId={doc.focusGoalId} onFocusGoal={setFocusGoal} />;
+
   // ── Budget edits ───────────────────────────────────────────────────────────
   const setCategories = (fn) =>
     setDoc((prev) => ({
@@ -140,11 +145,18 @@ function BudgetPage() {
   const mapCategory = (catId, fn) => setCategories((cats) => cats.map((c) => (c.id === catId ? fn(c) : c)));
 
   const actions = {
-    openItem: (catId, itemId) => setSelected({ catId, itemId }),
+    addedId,
+    openItem: (catId, itemId) => {
+      setAddedId(null);
+      setSelected({ catId, itemId });
+    },
     updateItem: (catId, itemId, field, value) =>
       mapCategory(catId, (c) => ({ ...c, items: c.items.map((i) => (i.id === itemId ? { ...i, [field]: value } : i)) })),
-    addItem: (catId) =>
-      mapCategory(catId, (c) => ({ ...c, items: [...c.items, { id: newId(), name: '', planned: 0, spent: 0, plaidTxIds: [] }] })),
+    addItem: (catId) => {
+      const id = newId();
+      setAddedId(id);
+      mapCategory(catId, (c) => ({ ...c, items: [...c.items, { id, name: '', planned: 0, spent: 0, plaidTxIds: [] }] }));
+    },
     deleteItem: (catId, itemId) => {
       const run = () => {
         setDoc((prev) => {
@@ -187,10 +199,13 @@ function BudgetPage() {
     setCategories((cats) => [...cats, { id: newId('cat'), name: 'New Group', type: 'expense', targetPercent: 5, items: [] }]);
 
   // A fixed section (Giving, Savings, Debt) the month doesn't have yet.
-  const addSection = (section) =>
+  const addSection = (section) => {
+    const id = newId();
+    setAddedId(id);
     setCategories((cats) =>
-      cats.some((c) => c.id === section) ? cats : [...cats, { ...SECTION_DEFS[section], items: [{ id: newId(), name: '', planned: 0, spent: 0, plaidTxIds: [] }] }]
+      cats.some((c) => c.id === section) ? cats : [...cats, { ...SECTION_DEFS[section], items: [{ id, name: '', planned: 0, spent: 0, plaidTxIds: [] }] }]
     );
+  };
 
   const startMonth = (copy) =>
     setDoc((prev) => ({
@@ -376,12 +391,15 @@ function BudgetPage() {
             <div className="zb-columns">
               <div className="zb-budget">
                 {!exists ? (
-                  <div className="zb-card zb-pad zb-setup">
-                    <h2>Let’s build your {formatMonthLabel(month)} budget</h2>
-                    <p>{prevMonth ? `Start from ${formatMonthLabel(prevMonth)}, or begin with a blank budget.` : 'Start with a blank budget and add your items.'}</p>
-                    {prevMonth && <button type="button" className="zb-btn" onClick={() => startMonth(true)}>Copy {formatMonthLabel(prevMonth)}</button>}
-                    <button type="button" className={prevMonth ? 'zb-link' : 'zb-btn'} onClick={() => startMonth(false)}>Start fresh</button>
-                  </div>
+                  <>
+                    {goalsCard}
+                    <div className="zb-card zb-pad zb-setup">
+                      <h2>Let’s build your {formatMonthLabel(month)} budget</h2>
+                      <p>{prevMonth ? `Start from ${formatMonthLabel(prevMonth)}, or begin with a blank budget.` : 'Start with a blank budget and add your items.'}</p>
+                      {prevMonth && <button type="button" className="zb-btn" onClick={() => startMonth(true)}>Copy {formatMonthLabel(prevMonth)}</button>}
+                      <button type="button" className={prevMonth ? 'zb-link' : 'zb-btn'} onClick={() => startMonth(false)}>Start fresh</button>
+                    </div>
+                  </>
                 ) : (
                   <>
                     <div className="zb-left">
@@ -396,6 +414,7 @@ function BudgetPage() {
                       <em>{saveState === 'saving' ? 'Saving…' : saveState === 'error' ? 'Couldn’t save' : saveState === 'conflict' ? CONFLICT_TEXT : ''}</em>
                     </div>
 
+                    {goalsCard}
                     {section('income')}
                     {section('giving')}
                     {section('savings')}
@@ -521,7 +540,7 @@ function BudgetPage() {
           totals={totals}
           goals={doc.goals || []}
           focusGoalId={doc.focusGoalId}
-          onFocusGoal={(id) => setDoc((prev) => ({ ...prev, focusGoalId: id }))}
+          onFocusGoal={setFocusGoal}
           onToggleTray={() => setTrayChoice(!trayOpen)}
           onAdd={addTransaction}
           actions={actions}

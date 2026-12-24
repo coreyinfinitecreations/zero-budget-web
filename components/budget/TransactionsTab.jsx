@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { formatMoneyCents } from '../../lib/budget';
 import { txKey } from '../../lib/ledger';
 
-export function TxRow({ tx, sub, onOpen, onDragStart, onDragEnd, checkbox, children }) {
+export function TxRow({ tx, sub, onOpen, onDragStart, onDragEnd, onDelete, checkbox, children }) {
   const d = new Date(tx.date);
   const income = tx.type === 'income';
   return (
@@ -23,6 +23,13 @@ export function TxRow({ tx, sub, onOpen, onDragStart, onDragEnd, checkbox, child
         {income ? '+' : '−'}
         {formatMoneyCents(tx.amount)}
       </span>
+      {onDelete && (
+        <button type="button" className="zb-tx-trash" aria-label={`Delete ${tx.vendor}`} title="Delete" onClick={(e) => { e.stopPropagation(); onDelete(tx); }}>
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M4 7h16M9 7V4.5h6V7M6 7l1 13h10l1-13M10 11v5.5M14 11v5.5" />
+          </svg>
+        </button>
+      )}
     </div>
   );
 }
@@ -106,6 +113,7 @@ export default function TransactionsTab({ lists, bank, sourceOf, lineNames, sugg
                 onOpen={onOpen}
                 onDragStart={tab === 'deleted' ? undefined : tab === 'new' ? startDrag : (e, t) => dnd.startTracked(e, t)}
                 onDragEnd={dnd.end}
+                onDelete={tab === 'new' ? onArchive : undefined}
                 sub={tab === 'tracked' ? lineNames(tx) : sourceOf(tx)}
                 checkbox={
                   tab === 'new' && (
@@ -119,7 +127,6 @@ export default function TransactionsTab({ lists, bank, sourceOf, lineNames, sugg
                       Track to {hint.name} ✓
                     </button>
                   )}
-                  {tab === 'new' && <button type="button" className="zb-link hide" onClick={() => onArchive(tx)}>Delete</button>}
                   {tab === 'tracked' && <button type="button" className="zb-link hide" onClick={() => onUntrack(tx)}>Move to New</button>}
                   {tab === 'deleted' && <button type="button" className="zb-link" onClick={() => onRestore(tx)}>Restore</button>}
                 </div>
