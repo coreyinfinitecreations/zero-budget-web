@@ -5,7 +5,7 @@ import Sidebar from '../../components/Sidebar';
 import TopLoadingBar from '../../components/TopLoadingBar';
 import Modal, { Confirm } from '../../components/Modal';
 import { formatMoneyCents, formatMonthLabel, getMonthKey, roundMoney, sanitizeMoneyDraft } from '../../lib/budget';
-import { goalProgress, goalsWithProgress, linkableGroups, sectionOf } from '../../lib/ledger';
+import { goalProgress, goalsWithProgress, linkableGroups } from '../../lib/ledger';
 import { CONFLICT_TEXT, useBudgetDoc } from '../../lib/useBudgetDoc';
 
 export default function GoalsPage() {
@@ -141,9 +141,7 @@ export default function GoalsPage() {
               </select>
               {linked && (
                 <p className="zb-muted">
-                  {sectionOf(linked.cat) === 'savings'
-                    ? 'The goal follows this item’s balance.'
-                    : `The goal counts what you spend on this item from ${formatMonthLabel(form.link.since)} on.`}{' '}
+                  Transactions tracked to this item count from {formatMonthLabel(form.link.since)} on.
                   Below, add only money saved somewhere else.
                 </p>
               )}
