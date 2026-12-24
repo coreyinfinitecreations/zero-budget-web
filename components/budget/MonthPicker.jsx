@@ -5,6 +5,16 @@ import { formatMonthLabel, getMonthKey, shiftMonth } from '../../lib/budget';
 
 const NAMES = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
+// Thin outline chevron, drawn so it centres with the text (text glyphs sit on the baseline).
+const PATHS = { down: 'm6 9 6 6 6-6', left: 'm15 6-6 6 6 6', right: 'm9 6 6 6-6 6' };
+function Chevron({ dir, className = '' }) {
+  return (
+    <svg className={`zb-chevron ${className}`} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d={PATHS[dir]} />
+    </svg>
+  );
+}
+
 export default function MonthPicker({ month, budgets, onChange }) {
   const [open, setOpen] = useState(false);
   const [year, setYear] = useState(Number(month.slice(0, 4)));
@@ -31,14 +41,17 @@ export default function MonthPicker({ month, budgets, onChange }) {
             setOpen((o) => !o);
           }}
         >
-          <strong>{name}</strong> {y} <span className="zb-caret">⌄</span>
+          <span>
+            <strong>{name}</strong> {y}
+          </span>
+          <Chevron dir="down" className="zb-caret" />
         </button>
         {open && (
           <div className="zb-popover zb-monthpop">
             <div className="zb-year">
-              <button type="button" onClick={() => setYear(year - 1)} aria-label="Previous year">‹</button>
+              <button type="button" onClick={() => setYear(year - 1)} aria-label="Previous year"><Chevron dir="left" /></button>
               <strong>{year}</strong>
-              <button type="button" onClick={() => setYear(year + 1)} aria-label="Next year">›</button>
+              <button type="button" onClick={() => setYear(year + 1)} aria-label="Next year"><Chevron dir="right" /></button>
             </div>
             <div className="zb-monthgrid">
               {NAMES.map((n, i) => {
@@ -76,8 +89,8 @@ export default function MonthPicker({ month, budgets, onChange }) {
         )}
       </div>
       <div className="zb-arrows">
-        <button type="button" onClick={() => onChange(shiftMonth(month, -1))} aria-label="Previous month">‹</button>
-        <button type="button" onClick={() => onChange(shiftMonth(month, 1))} aria-label="Next month">›</button>
+        <button type="button" onClick={() => onChange(shiftMonth(month, -1))} aria-label="Previous month"><Chevron dir="left" /></button>
+        <button type="button" onClick={() => onChange(shiftMonth(month, 1))} aria-label="Next month"><Chevron dir="right" /></button>
       </div>
     </div>
   );

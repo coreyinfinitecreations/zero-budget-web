@@ -1893,14 +1893,15 @@ select {
 .zb-monthbar, .zb-pagehead { display: flex; justify-content: space-between; align-items: center; max-width: 1124px; margin: 0 auto 20px; }
 .zb-pagehead h1 { margin: 0; font-size: 32px; color: var(--navy); }
 .zb-month { position: relative; }
-.zb-month-title { border: none; background: none; padding: 0; font-size: 32px !important; color: var(--navy); }
+.zb-month-title { display: inline-flex; align-items: center; gap: 8px; line-height: 1.2; border: none; background: none; padding: 0; font-size: 32px !important; color: var(--navy); }
 .zb-month-title strong { font-weight: 600; }
-.zb-caret { font-size: 20px; color: var(--blue); }
+.zb-chevron { width: 20px; height: 20px; flex: none; }
+.zb-caret { width: 22px; height: 22px; color: var(--blue); }
 .zb-arrows { display: flex; gap: 8px; }
-.zb-arrows button { width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--border-strong); background: var(--surface); color: var(--blue); font-size: 20px !important; }
+.zb-arrows button { display: inline-flex; align-items: center; justify-content: center; padding: 0; width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--border-strong); background: var(--surface); color: var(--blue); font-size: 20px !important; }
 .zb-popover { position: absolute; z-index: 40; top: calc(100% + 8px); left: 0; background: var(--surface); border-radius: 16px; box-shadow: 0 12px 40px rgba(0,0,0,.18); padding: 16px; width: 300px; }
 .zb-year { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
-.zb-year button { border: none; background: none; color: var(--blue); font-size: 22px !important; padding: 0 10px; }
+.zb-year button { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; border: none; background: none; color: var(--blue); padding: 0; }
 .zb-monthgrid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
 .zb-monthgrid button { border: 1px dashed var(--border-strong); background: none; border-radius: 8px; padding: 10px 0; color: var(--text); }
 .zb-monthgrid button.has { border-style: solid; border-color: var(--bar); }
