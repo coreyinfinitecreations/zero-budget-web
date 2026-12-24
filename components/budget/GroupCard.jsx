@@ -73,6 +73,7 @@ export default function GroupCard({
           return (
             <div
               key={item.id}
+              data-drop={key}
               className={`zb-line${selectedKey === key ? ' selected' : ''}${dnd.over === key ? ' dragover' : ''}${dnd.canTake(cat) ? ' droppable' : ''}`}
               onClick={() => actions.openItem(cat.id, item.id)}
               onDragOver={(e) => dnd.overItem(e, cat, item.id)}

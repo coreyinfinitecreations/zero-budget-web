@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import Sidebar from '../../components/Sidebar';
+import PasskeySettings from '../../components/PasskeySettings';
 import ThemeToggle from '../../components/ThemeToggle';
 import TopLoadingBar from '../../components/TopLoadingBar';
 import { getMonthKey } from '../../lib/budget';
@@ -64,6 +65,10 @@ export default function SettingsPage() {
                 <span>This month’s budget</span>
                 <button type="button" className="zb-link" disabled={!doc.budgets?.[month]} onClick={() => downloadCsv(`zero-budget-${month}.csv`, budgetCsv(doc, month, bank.plaidTxns))}>Download CSV</button>
               </div>
+            </Section>
+
+            <Section title="Passkeys">
+              <PasskeySettings />
             </Section>
 
             <Section title="Account">

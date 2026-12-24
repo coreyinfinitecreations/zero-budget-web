@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
+import PhoneTabs from './PhoneTabs';
 import ThemeToggle from './ThemeToggle';
 
 function LogoMark({ size = 30 }) {
@@ -56,6 +57,8 @@ export default function Sidebar({ active, email, onSignOut }) {
   };
 
   return (
+    <>
+    <PhoneTabs active={active} />
     <aside className={`sidebar${collapsed ? ' collapsed' : ''}`}>
       <div className="sidebar-logo">
         <LogoMark />
@@ -87,5 +90,6 @@ export default function Sidebar({ active, email, onSignOut }) {
         </div>
       </div>
     </aside>
+    </>
   );
 }

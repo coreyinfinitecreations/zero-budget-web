@@ -60,6 +60,21 @@ export default function LoginPage() {
     );
   }
 
+  async function onPasskey() {
+    setError('');
+    setNotice('');
+    setBusy(true);
+    try {
+      const { error: err } = await supabase.auth.signInWithPasskey();
+      if (err) throw err;
+      router.replace('/budget');
+    } catch (err) {
+      setError(err.message || 'Passkey sign-in didn’t finish.');
+    } finally {
+      setBusy(false);
+    }
+  }
+
   async function onSubmit(e) {
     e.preventDefault();
     setError('');
@@ -140,6 +155,12 @@ export default function LoginPage() {
         <button className="btn" type="submit" disabled={busy}>
           {busy ? 'Please wait…' : mode === 'signin' ? 'Sign in' : 'Create account'}
         </button>
+
+        {mode === 'signin' && (
+          <button className="btn secondary" type="button" disabled={busy} onClick={onPasskey}>
+            Sign in with a passkey
+          </button>
+        )}
 
         <p className="muted">
           {mode === 'signin' ? (

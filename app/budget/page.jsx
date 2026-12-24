@@ -1,15 +1,20 @@
 'use client';
 
-import { useMemo, useRef, useState } from 'react';
+import Link from 'next/link';
+import { useSearchParams } from 'next/navigation';
+import { Suspense, useMemo, useRef, useState } from 'react';
 import Sidebar from '../../components/Sidebar';
 import TopLoadingBar from '../../components/TopLoadingBar';
-import { Confirm } from '../../components/Modal';
+import Modal, { Confirm } from '../../components/Modal';
 import GroupCard from '../../components/budget/GroupCard';
 import ItemPanel from '../../components/budget/ItemPanel';
 import MonthPicker from '../../components/budget/MonthPicker';
 import SummaryTab from '../../components/budget/SummaryTab';
 import TransactionModal from '../../components/budget/TransactionModal';
 import TransactionsTab from '../../components/budget/TransactionsTab';
+import PhoneBudget from '../../components/budget/PhoneBudget';
+import TransactionTray from '../../components/budget/TransactionTray';
+import { useIsPhone } from '../../lib/useIsPhone';
 import {
   DEFAULT_CATEGORIES,
   computeTotals,
@@ -28,7 +33,15 @@ import { accountLabel, useBank } from '../../lib/useBank';
 
 const { txKey, sectionOf, SECTION_DEFS } = ledger;
 
-export default function BudgetPage() {
+export default function Page() {
+  return (
+    <Suspense>
+      <BudgetPage />
+    </Suspense>
+  );
+}
+
+function BudgetPage() {
   const { doc, setDoc, ready, email, loadError, saveState, signOut } = useBudgetDoc();
   const bank = useBank();
   const [month, setMonth] = useState(getMonthKey(new Date()));
@@ -39,6 +52,9 @@ export default function BudgetPage() {
   const [showSpent, setShowSpent] = useState(false);
   const [drag, setDrag] = useState(null); // { kind, txs, catId, itemId }
   const [over, setOver] = useState(null);
+  const [trayChoice, setTrayChoice] = useState(null); // phone: null = show when something needs tracking
+  const view = useSearchParams().get('view') || 'budget'; // phone tabs
+  const phone = useIsPhone();
   const dragRef = useRef(null);
 
   const exists = !!doc.budgets?.[month];
@@ -281,6 +297,12 @@ export default function BudgetPage() {
     },
   };
 
+  const transactionList = (
+    <TransactionsTab lists={{ new: lists.new, tracked: lists.tracked, deleted: lists.deleted }} bank={bank} sourceOf={sourceOf} lineNames={lineNames} suggest={suggest} onOpen={openTx} onAssign={(tx, s) => assign([tx], s.categoryId, s.itemId)} onArchive={archive} onRestore={restore} onUntrack={untrack} dnd={dnd} />
+  );
+
+  const addTransaction = () => setModal({ preset: detail ? { value: `${selected.catId}::${selected.itemId}`, type: detail.cat.type === 'income' ? 'income' : 'expense' } : null });
+
   // ── Render ─────────────────────────────────────────────────────────────────
   const detail = selected && lineOf({ categoryId: selected.catId, itemId: selected.itemId });
   const activity = detail
@@ -324,7 +346,7 @@ export default function BudgetPage() {
 
   return (
     <div className="app-shell">
-      <Sidebar active="budget" email={email} onSignOut={signOut} />
+      <Sidebar active={phone ? view : 'budget'} email={email} onSignOut={signOut} />
 
       <main className="main zb-main">
         {!ready ? (
@@ -335,6 +357,8 @@ export default function BudgetPage() {
             <p>{loadError}</p>
             <button type="button" className="zb-btn" onClick={() => window.location.reload()}>Try again</button>
           </div>
+        ) : phone ? (
+          phoneView()
         ) : (
           <>
             <MonthPicker month={month} budgets={doc.budgets} onChange={(m) => { setMonth(m); setSelected(null); }} />
@@ -389,6 +413,10 @@ export default function BudgetPage() {
               <aside className="zb-right">
                 {detail ? (
                   <ItemPanel cat={detail.cat} item={detail.item} month={month} activity={activity} onClose={() => setSelected(null)} actions={actions} onOpenTx={openTx} onUntrack={untrack} dnd={dnd} />
+                ) : phone ? (
+                  <div className="zb-card">
+                    <SummaryTab categories={categories} income={totals.plannedIncome} showPercentages={doc.showPercentages !== false} />
+                  </div>
                 ) : (
                   <>
                     <div className="zb-switch">
@@ -401,7 +429,7 @@ export default function BudgetPage() {
                       {panel === 'summary' ? (
                         <SummaryTab categories={categories} income={totals.plannedIncome} showPercentages={doc.showPercentages !== false} />
                       ) : (
-                        <TransactionsTab lists={{ new: lists.new, tracked: lists.tracked, deleted: lists.deleted }} bank={bank} sourceOf={sourceOf} lineNames={lineNames} suggest={suggest} onOpen={openTx} onAssign={(tx, s) => assign([tx], s.categoryId, s.itemId)} onArchive={archive} onRestore={restore} onUntrack={untrack} dnd={dnd} />
+                        transactionList
                       )}
                     </div>
                   </>
@@ -409,14 +437,9 @@ export default function BudgetPage() {
               </aside>
             </div>
 
-            <button
-              type="button"
-              className="zb-fab"
-              aria-label="Add transaction"
-              onClick={() => setModal({ preset: detail ? { value: `${selected.catId}::${selected.itemId}`, type: detail.cat.type === 'income' ? 'income' : 'expense' } : null })}
-            >
-              +
-            </button>
+            <button type="button" className="zb-fab" aria-label="Add transaction" onClick={addTransaction}>
+                +
+              </button>
           </>
         )}
       </main>
@@ -445,6 +468,96 @@ export default function BudgetPage() {
       {confirm && <Confirm {...confirm} onClose={() => setConfirm(null)} />}
     </div>
   );
+
+  function phoneView() {
+    const trayOpen = exists && view === 'budget' && (trayChoice ?? lists.new.length > 0);
+    const recent = [...lists.new].sort((a, b) => new Date(b.date) - new Date(a.date)).slice(0, 5);
+    if (view === 'transactions')
+      return (
+        <div className="zp zp-page">
+          <header className="zp-header"><h1>Transactions</h1><button type="button" className="zp-head-btn" onClick={addTransaction} aria-label="Add transaction">+</button></header>
+          <div className="zp-card zp-list">{transactionList}</div>
+        </div>
+      );
+    if (view === 'insights')
+      return (
+        <div className="zp zp-page">
+          <header className="zp-header"><h1>Insights</h1></header>
+          <div className="zp-card"><SummaryTab categories={categories} income={totals.plannedIncome} showPercentages={doc.showPercentages !== false} /></div>
+          <Link href="/cashflow" className="zp-card zp-nav">Monthly cash flow →</Link>
+        </div>
+      );
+    if (view === 'today')
+      return (
+        <div className="zp zp-page">
+          <header className="zp-header"><h1>Today</h1></header>
+          <div className="zp-card">
+            <h2>{formatMoneyCents(Math.abs(totals.remaining))} {totals.remaining < 0 ? 'over budget' : 'left to budget'}</h2>
+            <p>{formatMonthLabel(month)}</p>
+          </div>
+          <Link href="/budget" className="zp-card zp-nav">{lists.new.length ? `${lists.new.length} to track →` : 'You’re all caught up →'}</Link>
+          {recent.map((tx) => (
+            <button type="button" key={txKey(tx)} className="zp-card zp-recent" onClick={() => openTx(tx)}>
+              <span>{tx.vendor}</span>
+              <b>{tx.type === 'income' ? '+' : '-'}{formatMoneyCents(tx.amount)}</b>
+            </button>
+          ))}
+          <Link href="/goals" className="zp-card zp-nav">Goals →</Link>
+          <Link href="/settings" className="zp-card zp-nav">Settings →</Link>
+        </div>
+      );
+    return (
+      <>
+        <PhoneBudget
+          month={month}
+          setMonth={(m) => { setMonth(m); setSelected(null); setTrayChoice(null); }}
+          budgets={doc.budgets || {}}
+          exists={exists}
+          categories={categories}
+          totals={totals}
+          goals={doc.goals || []}
+          focusGoalId={doc.focusGoalId}
+          onFocusGoal={(id) => setDoc((prev) => ({ ...prev, focusGoalId: id }))}
+          newCount={lists.new.length}
+          onToggleTray={() => setTrayChoice(!trayOpen)}
+          onAdd={addTransaction}
+          actions={actions}
+          onAddSection={addSection}
+          onAddGroup={addGroup}
+          onMoveGroup={(id, by) =>
+            setCategories((cats) => {
+              // Swap with the neighbouring spending group.
+              const spending = cats.filter((c) => sectionOf(c) === 'spending');
+              const other = spending[spending.findIndex((c) => c.id === id) + by];
+              if (!other) return cats;
+              const mine = cats.find((c) => c.id === id);
+              return cats.map((c) => (c.id === id ? other : c.id === other.id ? mine : c));
+            })
+          }
+          onStart={startMonth}
+          previousLabel={prevMonth ? formatMonthLabel(prevMonth) : null}
+          onReset={resetBudget}
+          onDownload={() => downloadCsv(`zero-budget-${month}.csv`, budgetCsv(doc, month, bank.plaidTxns))}
+        />
+        {detail && (
+          <div className="zp-sheet">
+            <ItemPanel cat={detail.cat} item={detail.item} month={month} activity={activity} onClose={() => setSelected(null)} actions={actions} onOpenTx={openTx} onUntrack={untrack} dnd={dnd} />
+          </div>
+        )}
+        {trayOpen && !detail && (
+          <TransactionTray
+            txns={lists.new}
+            categories={categories}
+            suggest={suggest}
+            onOpen={openTx}
+            onAssign={(tx, catId, itemId) => assign([tx], catId, itemId)}
+            onDelete={archive}
+            onClose={() => setTrayChoice(false)}
+          />
+        )}
+      </>
+    );
+  }
 
   function suggestRule(tx) {
     const m = doc.vendorMemory?.[normalizeVendor(tx.vendor)];
