@@ -526,6 +526,7 @@ function BudgetPage() {
               <b>{tx.type === 'income' ? '+' : '-'}{formatMoneyCents(tx.amount)}</b>
             </button>
           ))}
+          <Link href="/upcoming" className="zp-card zp-nav">Upcoming expenses →</Link>
           <Link href="/goals" className="zp-card zp-nav">Goals →</Link>
           <Link href="/settings" className="zp-card zp-nav">Settings →</Link>
         </div>

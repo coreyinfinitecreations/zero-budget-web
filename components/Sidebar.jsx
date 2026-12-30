@@ -18,6 +18,7 @@ function LogoMark({ size = 30 }) {
 
 const ICONS = {
   budget: <path d="M3 6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM3 10h18M8 4v16" />,
+  upcoming: <path d="M5 5h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zM3 10h18M8 3v4M16 3v4M12 13v3l2 1" />,
   goals: <path d="M12 3a9 9 0 1 0 9 9M12 8a4 4 0 1 0 4 4M12 12l8-8M16 4h4v4" />,
   accounts: <path d="M3 10l9-6 9 6M5 10v8M10 10v8M14 10v8M19 10v8M3 20h18" />,
   cashflow: <path d="M3 17l5-5 4 4 8-9M14 7h6v6" />,
@@ -33,6 +34,7 @@ const Icon = ({ name }) => (
 
 const NAV = [
   ['budget', 'Budget'],
+  ['upcoming', 'Upcoming'],
   ['goals', 'Goals'],
   ['accounts', 'Accounts'],
   ['cashflow', 'Cashflow'],

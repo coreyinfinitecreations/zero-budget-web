@@ -2211,3 +2211,48 @@ input[type='checkbox']:hover:not(:disabled) { border-color: #34bd59; }
 input[type='checkbox']:checked { border-color: #34bd59; background-color: #34bd59; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E"); }
 input[type='checkbox']:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
 input[type='checkbox']:disabled { opacity: .5; cursor: default; }
+
+/* ── Upcoming expenses ── */
+.zb-up-summary { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 16px 24px; margin-bottom: 16px; }
+.zb-up-summary span { display: flex; flex-direction: column; font-size: 13px; color: var(--text-2); }
+.zb-up-summary b { font-size: 24px; color: var(--navy); }
+.zb-up-summary em { grid-column: 1 / -1; font-style: normal; font-size: 12px; color: var(--text-3); }
+.zb-up-summary em:empty { display: none; }
+.zb-up-month { display: flex; justify-content: space-between; margin: 22px 4px 10px; font-size: 18px; color: var(--navy); }
+.zb-up-month span { font-weight: 500; color: var(--text-2); }
+.zb-up { display: flex; flex-direction: column; gap: 10px; padding: 18px 24px; margin-bottom: 12px; }
+.zb-up.done h3 { text-decoration: line-through; color: var(--text-3); }
+.zb-up-head { display: flex; align-items: flex-start; gap: 14px; }
+.zb-up-head input { margin-top: 2px; }
+.zb-up-title { flex: 1; min-width: 0; }
+.zb-up-title h3 { margin: 0; font-size: 19px; color: var(--navy); overflow-wrap: anywhere; }
+.zb-up-title p { margin: 2px 0 0; font-size: 13px; color: var(--text-2); }
+.zb-up-title .soon { color: var(--blue); font-weight: 600; }
+.zb-up-title .late { color: var(--danger); font-weight: 600; }
+.zb-up-amount { font-size: 18px; text-align: right; }
+.zb-up p { margin: 0; }
+.zb-up-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.zb-up-tags span { font-size: 12px; background: var(--head); border-radius: 999px; padding: 3px 10px; color: var(--text-2); }
+.zb-up-tags .good { color: var(--green-dark); }
+.zb-up-details { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 14px; }
+.zb-up-notes { display: flex; flex-direction: column; gap: 8px; border-top: 1px solid var(--border); padding-top: 10px; }
+.zb-up-note { display: grid; grid-template-columns: minmax(0,1fr) auto; column-gap: 8px; font-size: 14px; }
+.zb-up-note small { grid-column: 1; color: var(--text-3); }
+.zb-up-note span { grid-column: 1; overflow-wrap: anywhere; }
+.zb-up-note button { grid-column: 2; grid-row: 1 / span 2; align-self: center; }
+.zb-up-add { display: flex; gap: 12px; align-items: center; }
+.zb-up-actions { display: flex; justify-content: flex-end; gap: 16px; font-size: 14px; }
+.zb-up-done summary { cursor: pointer; margin: 20px 4px 10px; color: var(--text-2); }
+.zb-up-form label { display: flex; flex-direction: column; gap: 4px; min-width: 0; font-size: 13px; color: var(--text-2); }
+.zb-up-form .zb-field { font-size: 15px; }
+.zb-up-form textarea { resize: vertical; }
+.zb-up-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+@media (max-width: 600px) {
+  .zb-up-pair { grid-template-columns: 1fr; }
+  .zb-up { padding: 16px; }
+}
+
+/* Six links no longer fit a narrow top bar, so it scrolls without a scrollbar. */
+@media (max-width: 1024px) {
+  .sidebar .nav { min-width: 0; overflow-x: auto; scrollbar-width: none; }
+}
