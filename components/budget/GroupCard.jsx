@@ -1,5 +1,6 @@
 'use client';
 
+import TrashIcon from '../TrashIcon';
 import { dueDaysOf, formatMoneyCents, ordinal } from '../../lib/budget';
 import { itemRemaining, sectionOf } from '../../lib/ledger';
 import MoneyField from './MoneyField';
@@ -102,8 +103,8 @@ export default function GroupCard({
                     </small>
                   )}
                 </div>
-                <button type="button" className="zb-icon hide" title="Delete item" onClick={(e) => { e.stopPropagation(); actions.deleteItem(cat.id, item.id); }}>
-                  🗑
+                <button type="button" className="zb-icon zb-tx-trash hide" title="Delete item" aria-label={`Delete ${item.name || 'item'}`} onClick={(e) => { e.stopPropagation(); actions.deleteItem(cat.id, item.id); }}>
+                  <TrashIcon />
                 </button>
                 <MoneyField label="Planned" value={item.planned} onCommit={(v) => actions.updateItem(cat.id, item.id, 'planned', v)} />
                 <span className={`zb-value${value < 0 && !(isIncome && !showSpent) ? ' neg' : ''}`}>
