@@ -1,6 +1,8 @@
 'use client';
 
 import Link from 'next/link';
+import { useState } from 'react';
+import { Confirm } from '../../components/Modal';
 import Sidebar from '../../components/Sidebar';
 import PeopleSettings from '../../components/PeopleSettings';
 import PasskeySettings from '../../components/PasskeySettings';
@@ -21,7 +23,9 @@ function Section({ title, children }) {
 }
 
 export default function SettingsPage() {
-  const { doc, setDoc, ready, email, loadError, saveState, signOut } = useBudgetDoc();
+  const { doc, setDoc, ready, email, loadError, saveState, signOut, deleteAccount } = useBudgetDoc();
+  const [confirming, setConfirming] = useState(false);
+  const [deleteError, setDeleteError] = useState('');
   const bank = useBank();
   const month = getMonthKey(new Date());
   const set = (field, value) => setDoc((prev) => ({ ...prev, [field]: value }));
@@ -83,7 +87,23 @@ export default function SettingsPage() {
                 <Link className="zb-link" href="/privacy">Privacy policy</Link>
                 <button type="button" className="zb-link danger" onClick={signOut}>Sign out</button>
               </div>
+              <div className="zb-setting">
+                <span>{deleteError || 'Permanently delete your account and its data.'}</span>
+                <button type="button" className="zb-link danger" onClick={() => setConfirming(true)}>Delete account</button>
+              </div>
             </Section>
+            {confirming && (
+              <Confirm
+                title="Delete account?"
+                message="This permanently deletes your sign-in. If you own this budget, it also deletes the budget, your bank connections and the sign-ins of anyone you added. It can’t be undone."
+                confirmLabel="Delete account"
+                onConfirm={() => {
+                  setDeleteError('');
+                  deleteAccount().catch((e) => setDeleteError(e.message));
+                }}
+                onClose={() => setConfirming(false)}
+              />
+            )}
           </div>
         )}
       </main>
