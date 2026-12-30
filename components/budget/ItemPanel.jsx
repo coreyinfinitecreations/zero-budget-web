@@ -1,7 +1,7 @@
 'use client';
 
-import { dueDaysOf, formatMoneyCents, ordinal } from '../../lib/budget';
-import { itemRemaining, sectionOf } from '../../lib/ledger';
+import { dueDaysOf, formatMoneyCents, ordinal, roundMoney } from '../../lib/budget';
+import { debtSummary, itemRemaining, sectionOf } from '../../lib/ledger';
 import CalendarPicker from '../CalendarPicker';
 import MoneyField from './MoneyField';
 import { TxRow } from './TransactionsTab';
@@ -13,6 +13,8 @@ export default function ItemPanel({ cat, item, month, activity, onClose, actions
   const [dollars, cents] = formatMoneyCents(Math.abs(remaining)).split('.');
   const available = (Number(item.planned) || 0) + (fund ? Number(item.startBalance) || 0 : 0);
   const due = dueDaysOf(item);
+  const debt = sectionOf(cat) === 'debt' ? debtSummary(item, month) : null;
+  const set = (field) => (v) => actions.updateItem(cat.id, item.id, field, v);
 
   return (
     <div className="zb-card zb-detail">
@@ -33,6 +35,42 @@ export default function ItemPanel({ cat, item, month, activity, onClose, actions
         <span>Planned this month</span>
         <MoneyField label="Planned" value={item.planned} onCommit={(v) => actions.updateItem(cat.id, item.id, 'planned', v)} />
       </div>
+      {debt && (
+        <>
+          <div className="zb-detail-row">
+            <span>
+              Minimum payment
+              {debt.belowMinimum && <small className="zb-warn">Planned is below this</small>}
+            </span>
+            <MoneyField label="Minimum payment" value={item.minPayment || 0} onCommit={set('minPayment')} />
+          </div>
+          <div className="zb-detail-row">
+            <span>Current balance</span>
+            {/* Stored as the balance going into the month, so tracked payments lower it. */}
+            <MoneyField label="Current balance" value={debt.current} onCommit={(v) => set('debtBalance')(roundMoney(v + (Number(item.spent) || 0)))} />
+          </div>
+          <div className="zb-detail-row">
+            <span>Original balance</span>
+            <MoneyField label="Original balance" value={item.debtTotal || 0} onCommit={set('debtTotal')} />
+          </div>
+          <div className="zb-detail-row">
+            <span>Interest rate (APR)</span>
+            <MoneyField label="Interest rate" value={item.apr || 0} onCommit={set('apr')} format={(v) => `${Number(v) || 0}%`} />
+          </div>
+          {debt.paidPercent !== null && (
+            <div className="zb-detail-row">
+              <span>Paid off</span>
+              <b>{debt.paidPercent}%</b>
+            </div>
+          )}
+          {debt.payoff && (
+            <div className="zb-detail-row">
+              <span>Estimated payoff</span>
+              <b>{debt.payoff}</b>
+            </div>
+          )}
+        </>
+      )}
       {fund && (
         <div className="zb-detail-row">
           <span>Starting balance</span>

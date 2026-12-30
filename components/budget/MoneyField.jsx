@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { formatMoneyCents, roundMoney, sanitizeMoneyDraft } from '../../lib/budget';
 
 // A money value that turns into a text field when clicked.
-export default function MoneyField({ value, onCommit, label }) {
+export default function MoneyField({ value, onCommit, label, format = formatMoneyCents }) {
   const [draft, setDraft] = useState(null);
 
   if (draft === null) {
@@ -18,7 +18,7 @@ export default function MoneyField({ value, onCommit, label }) {
           setDraft(value ? String(value) : '');
         }}
       >
-        {formatMoneyCents(value)}
+        {format(value)}
       </button>
     );
   }

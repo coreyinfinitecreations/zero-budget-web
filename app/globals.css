@@ -2256,3 +2256,6 @@ input[type='checkbox']:disabled { opacity: .5; cursor: default; }
 @media (max-width: 1024px) {
   .sidebar .nav { min-width: 0; overflow-x: auto; scrollbar-width: none; }
 }
+
+.zb-warn { display: block; font-size: 12px; color: var(--red, #e74c3c); }
+.zb-detail-row b { text-align: right; }
